@@ -1,0 +1,567 @@
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ecommerce Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0d1b2a;
+      padding: 30px;
+    }
+    h1 {
+      text-align: center;
+      color: #ffffff;
+      margin-bottom: 30px;
+      letter-spacing: 1px;
+    }
+    h3 {
+      color: #a8c7e8;
+      margin-bottom: 12px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .chart-card {
+      background: #12263a;
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid #1e3a52;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 24px;
+    }
+    button {
+      background: #185FA5;
+      color: white;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      margin-right: 8px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    button:hover {
+      background: #1d75c9;
+    }
+    .author-banner {
+      text-align: center;
+      background: #12263a;
+      border: 1px solid #1e3a52;
+      border-radius: 12px;
+      padding: 16px 24px;
+      margin-bottom: 24px;
+      color: #a8c7e8;
+      font-size: 15px;
+    }
+    .author-banner span {
+      color: #ffffff;
+      font-weight: bold;
+    }
+    .chart-meta {
+      font-size: 11px;
+      color: #5a8aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Ecommerce Dashboard</h1>
+
+  <!-- AUTHOR BANNER -->
+  <div class="author-banner">
+    <span>Fatima Michel</span> &nbsp;|&nbsp; @<span>167538</span>
+  </div>
+
+  <!-- CHART 5: Mapa España — full width on top -->
+  <div class="chart-card">
+    <div class="chart-meta">D3.js · @167538</div>
+    <h3>Tiempo de entrega por provincia</h3>
+    <div id="chart5"></div>
+  </div>
+
+  <!-- 2-column grid for the rest -->
+  <div class="dashboard-grid">
+
+    <!-- CHART 1: Donut -->
+    <div class="chart-card">
+      <div class="chart-meta">Chart.js · @167538</div>
+      <h3>Ventas netas por categoría</h3>
+      <div style="position: relative; width: 100%; height: 220px;">
+        <canvas id="chart1"></canvas>
+      </div>
+    </div>
+
+    <!-- CHART 2: Devoluciones por categoría -->
+    <div class="chart-card">
+      <div class="chart-meta">SVG · @167538</div>
+      <h3>Devoluciones por categoría</h3>
+      <svg id="chart2"></svg>
+    </div>
+
+    <!-- CHART 3: Productos con peor rating -->
+    <div class="chart-card">
+      <div class="chart-meta">Canvas · @167538</div>
+      <h3>Productos con peor rating</h3>
+      <canvas id="chart3"></canvas>
+    </div>
+
+    <!-- CHART 4: Tiempo entrega por mes -->
+    <div class="chart-card">
+      <div class="chart-meta">D3.js · @167538</div>
+      <h3>Tiempo de entrega promedio por mes</h3>
+      <button onclick="filtrar('todos')">Todos</button>
+      <button onclick="filtrar('primero')">Ene - Jun</button>
+      <button onclick="filtrar('segundo')">Jul - Dic</button>
+      <div id="chart4"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const data = {"chart1":{"labels":["Electrónica","Videojuegos","Hogar y cocina","Juguetes y juegos","Belleza","Deportes","Alimentación y bebidas"],"values":[1463149,282491,250336,128493,74637,71062,31545]},"chart2":{"labels":["Electrónica","Juguetes y juegos","Hogar y cocina","Deportes","Videojuegos","Belleza","Alimentación y bebidas"],"values":[376,114,58,52,36,34,30]},"chart3":{"labels":["15-fd0260ns - 15.6\" FHD Laptop (Intel Core i3-N305, 8GB RAM, 512GB SSD, Intel UHD Graphics, No Operating System) Silver – Spanish QWERTY Keyboard","Galaxy A56 5G, Android Smartphone, 256GB Storage, 8GB RAM, Anthracite, 6X Upgrade, Large Screen, Long Lasting (Warranty)","WF-C510 Small Wireless Headphones, Lightweight, with Multipoint Connection, Ambient Sound Mode, IPX4 Water Resistance, Spotify Tap, Fast Charge, 22 Hours of Battery, iOS and Android - Black","EliteBook 840 G3 2.3GHz i5-6200U 14\" 1920 x 1080pixels Silver – Laptop, Windows 10PRO, Refurbished Spanish Keyboard","QLED Q7F 4K Smart TV 55\" with AI Vision, 100% Color Volume with Quantum Dot, HDR10+, Q4 AI Processor, One UI Tizen, Wi-Fi, Bluetooth 5.3 and Motion Xcelerator"],"values":[2.12,2.5,2.5,2.62,2.67]},"chart4":{"labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"values":[2.76,3.02,2.96,2.72,2.75,2.69,2.79,2.66,2.76,2.86,2.84,2.75]},"chart5":{"labels":["App","Web"],"values":[0.0123,0.0103]},"chart6":{"labels":["Cancelado","Devuelto parcial","En tránsito","Entregado","Incidencia logística"],"values":[3.95,8.83,3.43,80.62,3.17]},"chart7":{"labels":["A Coruña","Albacete","Alicante","Almería","Asturias","Badajoz","Barcelona","Bizkaia","Cantabria","Castellón","Cáceres","Cádiz","Córdoba","Gipuzkoa","Girona","Granada","Huelva","Illes Balears","Jaén","La Rioja","Las Palmas","León","Lleida","Madrid","Murcia","Málaga","Navarra","Pontevedra","Salamanca","Santa Cruz de Tenerife","Sevilla","Tarragona","Toledo","Valencia","Valladolid","Zaragoza","Álava"],"values":[2.95,2.9,2.96,2.77,2.94,3.03,2.81,2.84,2.55,2.57,2.62,2.87,2.85,2.62,2.92,2.78,2.84,2.73,2.76,2.93,2.69,2.82,2.52,2.81,2.84,2.84,2.7,2.78,2.74,2.79,2.73,2.71,2.55,2.85,2.68,2.98,2.88]},"kpis":{"total_pedidos":6500,"ventas_netas":2301714,"beneficio_neto":758611,"rating_promedio":4.19}};
+
+    (function() {
+
+        // ================================================
+        // CHART 1 — DONUT with Chart.js
+        // ================================================
+        new Chart(document.getElementById('chart1'), {
+          type: 'doughnut',
+          data: {
+            labels: data.chart1.labels,
+            datasets: [{
+              data: data.chart1.values,
+              backgroundColor: ['#185FA5','#1D9E75','#D85A30','#D4537E','#BA7517','#534AB7','#888780']
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { color: '#a8c7e8' }
+              }
+            }
+          }
+        });
+
+
+        // ================================================
+        // CHART 2 — BAR CHART with SVG
+        // ================================================
+        const svg2 = document.getElementById('chart2');
+        const labels2 = data.chart2.labels;
+        const values2 = data.chart2.values;
+
+        const margin = { top: 50, right: 20, bottom: 60, left: 50 };
+        const w2 = 480, h2 = 320;
+        svg2.setAttribute('width', w2);
+        svg2.setAttribute('height', h2);
+
+        const maxVal = Math.max(...values2);
+        const chartW = w2 - margin.left - margin.right;
+        const chartH = h2 - margin.top - margin.bottom;
+        const barW = chartW / labels2.length - 10;
+
+        // Tooltip div
+        const tooltip = document.createElement('div');
+        tooltip.style.cssText = `
+          position: absolute; background: #1a1a2e; color: white;
+          padding: 6px 10px; border-radius: 6px; font-size: 12px;
+          pointer-events: none; opacity: 0; transition: opacity 0.2s;
+        `;
+        document.body.appendChild(tooltip);
+
+        labels2.forEach((label, i) => {
+          const x = margin.left + i * (chartW / labels2.length);
+          const barH = (values2[i] / maxVal) * chartH;
+          const y = margin.top + chartH - barH;
+
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', x + 5); // horizontal position
+          rect.setAttribute('y', y); // vertical position (top of bar)
+          rect.setAttribute('width', barW); // constant width
+          rect.setAttribute('height', barH); // bar height
+          rect.setAttribute('fill', '#D85A30'); // color
+          rect.setAttribute('rx', 4); // rounded corners
+          rect.style.cursor = 'pointer';
+          svg2.appendChild(rect);
+
+          rect.addEventListener('mouseover', (e) => {
+            tooltip.innerHTML = `<strong>${label}</strong><br>Devoluciones: ${values2[i]}`;
+            tooltip.style.opacity = 1;
+            rect.setAttribute('fill', '#a83d1a');
+          });
+          rect.addEventListener('mousemove', (e) => {
+            tooltip.style.left = e.pageX + 12 + 'px';
+            tooltip.style.top = e.pageY - 28 + 'px';
+          });
+          rect.addEventListener('mouseout', () => {
+            tooltip.style.opacity = 0;
+            rect.setAttribute('fill', '#D85A30'); // color
+          });
+
+          const valText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          valText.setAttribute('x', x + 5 + barW / 2);
+          valText.setAttribute('y', y - 5);
+          valText.setAttribute('text-anchor', 'middle');
+          valText.setAttribute('font-size', '12');
+          valText.setAttribute('fill', '#ffffff');
+          valText.textContent = values2[i];
+          svg2.appendChild(valText);
+
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', x + 5 + barW / 2);
+          text.setAttribute('y', margin.top + chartH + 20);
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('font-size', '11');
+          text.setAttribute('fill', '#a8c7e8');
+          text.textContent = label.length > 10 ? label.substring(0, 10) + '…' : label;
+          svg2.appendChild(text);
+        });
+
+        const yAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        yAxis.setAttribute('x1', margin.left);
+        yAxis.setAttribute('y1', margin.top);
+        yAxis.setAttribute('x2', margin.left);
+        yAxis.setAttribute('y2', margin.top + chartH);
+        yAxis.setAttribute('stroke', '#ccc');
+        svg2.appendChild(yAxis);
+
+        const xAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        xAxis.setAttribute('x1', margin.left);
+        xAxis.setAttribute('y1', margin.top + chartH);
+        xAxis.setAttribute('x2', w2 - margin.right);
+        xAxis.setAttribute('y2', margin.top + chartH);
+        xAxis.setAttribute('stroke', '#ccc');
+        svg2.appendChild(xAxis);
+
+        const xLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        xLabel.setAttribute('x', w2 / 2);
+        xLabel.setAttribute('y', h2 - 5);
+        xLabel.setAttribute('text-anchor', 'middle');
+        xLabel.setAttribute('font-size', '12');
+        xLabel.setAttribute('fill', '#a8c7e8');
+        xLabel.textContent = 'Categoría';
+        svg2.appendChild(xLabel);
+
+        const yLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        yLabel.setAttribute('transform', `rotate(-90)`);
+        yLabel.setAttribute('x', -(margin.top + chartH / 2));
+        yLabel.setAttribute('y', 12);
+        yLabel.setAttribute('text-anchor', 'middle');
+        yLabel.setAttribute('font-size', '12');
+        yLabel.setAttribute('fill', '#a8c7e8');
+        yLabel.textContent = 'Nº Devoluciones';
+        svg2.appendChild(yLabel);
+
+
+        // ================================================
+        // CHART 3 — HORIZONTAL BAR with Canvas (raw)
+        // ================================================
+        const canvas3 = document.getElementById('chart3');
+        const ctx3 = canvas3.getContext('2d');
+
+        const bars3 = data.chart3.labels.map((label, i) => ({
+          label: label,
+          value: data.chart3.values[i]
+        }));
+
+        const barH = 35;
+        const gap = 15;
+        const leftPad = 210;
+        const maxRating = 5;
+        const barMaxW = 230;
+
+        canvas3.width = 480;
+        canvas3.height = bars3.length * (barH + gap) + gap; // plus gap at the top
+
+        bars3.forEach(({ label, value }, i) => {
+          const y = gap + i * (barH + gap);
+          const barW = (value / maxRating) * barMaxW;
+
+          ctx3.fillStyle = '#BA7517';
+          ctx3.fillRect(leftPad, y, barW, barH);
+
+          ctx3.fillStyle = '#a8c7e8';
+          ctx3.font = '11px Arial';
+          ctx3.textAlign = 'right'; // text grows LEFT, ends just before the bar
+          const shortLabel = label.length > 28 ? label.substring(0, 28) + '…' : label;
+          ctx3.fillText(shortLabel, leftPad - 8, y + barH / 2 + 4);
+
+          ctx3.fillStyle = '#ffffff';
+          ctx3.textAlign = 'left';
+          ctx3.font = 'bold 12px Arial';
+          ctx3.fillText(value.toFixed(2), leftPad + barW + 6, y + barH / 2 + 4);
+        });
+
+        canvas3.addEventListener('mousemove', (e) => {
+          const rect = canvas3.getBoundingClientRect();
+          const mouseX = e.clientX - rect.left;
+          const mouseY = e.clientY - rect.top;
+
+          let found = false;
+          bars3.forEach(({ label, value }, i) => {
+            const y = gap + i * (barH + gap);
+            const barW = (value / maxRating) * barMaxW;
+
+            if (mouseX >= leftPad && mouseX <= leftPad + barW &&
+                mouseY >= y && mouseY <= y + barH) {
+              tooltip.innerHTML = `<strong>${label}</strong><br>Rating: ${value.toFixed(2)}`;
+              tooltip.style.opacity = 1;
+              tooltip.style.left = e.pageX + 12 + 'px';
+              tooltip.style.top = e.pageY - 28 + 'px';
+              found = true;
+            }
+          });
+
+          if (!found) tooltip.style.opacity = 0;
+        });
+
+        canvas3.addEventListener('mouseout', () => {
+          tooltip.style.opacity = 0;
+        });
+
+
+        // ================================================
+        // CHART 4 — LINE CHART with D3.js
+        // ================================================
+        const todosLosDatos = data.chart4.labels.map((mes, i) => ({
+          mes: mes,
+          t: data.chart4.values[i]
+        }));
+
+        const m = { top: 20, right: 30, bottom: 40, left: 55 };
+        const W = 480 - m.left - m.right;
+        const H = 220 - m.top - m.bottom;
+
+        const svg4 = d3.select('#chart4').append('svg')
+          .attr('width', W + m.left + m.right)
+          .attr('height', H + m.top + m.bottom)
+          .append('g')
+          .attr('transform', `translate(${m.left},${m.top})`);
+
+        const x = d3.scalePoint().range([0, W]);
+        const y = d3.scaleLinear().domain([0, d3.max(todosLosDatos, d => d.t) + 1]).range([H, 0]); // flipped! because SVG y=0 is at the top
+
+        const xAxisG = svg4.append('g').attr('transform', `translate(0,${H})`);
+        svg4.append('g').call(d3.axisLeft(y).ticks(5))
+          .selectAll('text').style('fill', '#a8c7e8');
+
+        svg4.selectAll('.domain, .tick line').style('stroke', '#1e3a52');
+
+        svg4.append('text')
+          .attr('x', W / 2)
+          .attr('y', H + 35)
+          .attr('text-anchor', 'middle')
+          .style('font-size', '12px')
+          .style('fill', '#a8c7e8')
+          .text('Mes');
+
+        svg4.append('text')
+          .attr('transform', 'rotate(-90)')
+          .attr('x', -H / 2)
+          .attr('y', -45)
+          .attr('text-anchor', 'middle')
+          .style('font-size', '12px')
+          .style('fill', '#a8c7e8')
+          .text('Tiempo de entrega promedio');
+
+        const linea = d3.line()//line generator
+          .x(d => x(d.mes))
+          .y(d => y(d.t))
+          .curve(d3.curveCatmullRom);
+
+        const path4 = svg4.append('path')//create path, draw line
+          .attr('fill', 'none')
+          .attr('stroke', '#185FA5')
+          .attr('stroke-width', 2.5);
+
+        function render4(datos) {
+          x.domain(datos.map(d => d.mes));
+          xAxisG.call(d3.axisBottom(x))
+            .selectAll('text').style('fill', '#a8c7e8');
+          xAxisG.selectAll('.domain, .tick line').style('stroke', '#1e3a52');
+
+          path4.datum(datos).attr('d', linea);
+
+          svg4.selectAll('circle').data(datos, d => d.mes).join(
+            enter => enter.append('circle')
+              .attr('cx', d => x(d.mes)) // x position
+              .attr('cy', d => y(d.t))//y pos
+              .attr('r', 4)//radius
+              .attr('fill', 'white')//col
+              .attr('stroke', '#185FA5')
+              .attr('stroke-width', 2),
+            update => update  // EXISTING dots → just move them
+              .attr('cx', d => x(d.mes))
+              .attr('cy', d => y(d.t)),
+            exit => exit.remove()  // OLD dots → delete them
+          );
+        }
+		//global HTML function
+        window.filtrar = function(filtro) {
+          if (filtro === 'todos') render4(todosLosDatos);
+          else if (filtro === 'primero') render4(todosLosDatos.slice(0, 6));
+          else if (filtro === 'segundo') render4(todosLosDatos.slice(6, 12));
+        };
+
+        render4(todosLosDatos);
+
+        // ================================================
+        // CHART 5 — SPAIN MAP with Canary Islands inset
+        // ================================================
+        const entregaPorProvincia = {};
+        data.chart7.labels.forEach((prov, i) => {
+          entregaPorProvincia[prov] = data.chart7.values[i];
+        });
+
+        const W5 = 900, H5 = 420;
+
+        const color5 = d3.scaleSequential()
+          .domain([2.5, 3.1]) // data range (min and max delivery days)
+          .interpolator(d3.interpolateBlues);//color val blue, mapping color to number, puede ser interpolateGreen
+
+        const tooltip5 = document.createElement('div');
+        tooltip5.style.cssText = `
+          position: absolute; background: #1a1a2e; color: white;
+          padding: 6px 10px; border-radius: 6px; font-size: 12px;
+          pointer-events: none; opacity: 0; transition: opacity 0.2s;
+        `;
+        document.body.appendChild(tooltip5);
+
+        d3.json('https://unpkg.com/es-atlas@0.5.0/es/provinces.json').then(es => {
+          const prov = topojson.feature(es, es.objects.provinces);
+		//prov.features  is an array with eahc providence with its shape and such, gievs the shape
+          // Mainland (not canary)
+          const mainland = {
+            type: 'FeatureCollection',
+            features: prov.features.filter(f => {
+              const [lon] = d3.geoCentroid(f);//get the longitude of the province's center
+              return lon > -10; // mainland Spain is east of -10°
+            })
+          };
+
+          const projMain = d3.geoMercator()
+            .fitExtent([[0, 0], [W5, H5 - 10]], mainland);
+          const pathMain = d3.geoPath(projMain);
+		  //Cnverts geographic coordinates (longitude/latitude) to screen coordinates (x/y pixels)
+
+          // Canary Islands 
+          const canaries = {
+            type: 'FeatureCollection',
+            features: prov.features.filter(f => {
+              const [lon] = d3.geoCentroid(f);
+              return lon <= -10; // Canaries are west of -10°
+            })
+          };
+
+          // Inset box: bottom-left corner
+          const insetX = 10, insetY = H5 - 130;
+          const insetW = 180, insetH = 110;
+
+          const projCanary = d3.geoMercator()
+            .fitExtent([[insetX + 4, insetY + 4], [insetX + insetW - 4, insetY + insetH - 4]], canaries);
+          const pathCanary = d3.geoPath(projCanary);
+		  //Cnverts geographic coordinates (longitude/latitude) to screen coordinates (x/y pixels)
+
+          const svg5 = d3.select('#chart5').append('svg')
+            .attr('width', W5).attr('height', H5);
+
+          function drawProvinces(selection, pathFn) {
+            selection.selectAll('path')
+              .data(prov.features) // one path per province
+              .join('path')//create path
+              .attr('d', pathFn)//draw,  shape = projection converts lat/lon to x/y pixels
+              .attr('fill', d => {
+                const name = d.properties.name;//name
+                const val = entregaPorProvincia[name];//tiempo entrega
+                return val ? color5(val) : '#1e3a52';//// has data? → blue color, no data? → dark
+              })
+              .attr('stroke', '#0d1b2a')
+              .attr('stroke-width', 0.8)
+              .on('mouseover', function(event, d) {
+                const name = d.properties.name;
+                const val = entregaPorProvincia[name];
+                d3.select(this).attr('opacity', 0.7);
+                tooltip5.innerHTML = `<strong>${name}</strong><br>Entrega media: ${val ? val + ' días' : 'Sin datos'}`;
+                tooltip5.style.opacity = 1;
+              })
+              .on('mousemove', event => {
+                tooltip5.style.left = event.pageX + 12 + 'px';
+                tooltip5.style.top = event.pageY - 28 + 'px';
+              })
+              .on('mouseout', function() {
+                d3.select(this).attr('opacity', 1);
+                tooltip5.style.opacity = 0;
+              });
+          }
+
+          // Draw mainland
+          drawProvinces(svg5.append('g'), pathMain);
+
+          // CCAA borders on mainland
+		  //// gives you just the lines where regions meet
+		// → used to draw the autonomous community borders on to
+		//only if differnet regions
+          const ccaa = topojson.mesh(es, es.objects.autonomous_regions, (a, b) => a !== b);
+          svg5.append('path').datum(ccaa)
+            .attr('d', pathMain)
+            .attr('fill', 'none')
+            .attr('stroke', '#a8c7e8')
+            .attr('stroke-width', 1);
+
+          // Inset box border
+          svg5.append('rect')
+            .attr('x', insetX).attr('y', insetY)
+            .attr('width', insetW).attr('height', insetH)
+            .attr('fill', '#0d1b2a')
+            .attr('stroke', '#a8c7e8')
+            .attr('stroke-width', 1)
+            .attr('rx', 4);
+
+          // Draw Canaries in inset
+          drawProvinces(svg5.append('g'), pathCanary);
+
+          // Legend
+		const legendX = W5 - 220;
+		const legendY = H5 - 50;
+
+		const legendItems = [
+		  { label: 'Entrega rápida (~2.5 días)', color: color5(2.5) },
+		  { label: 'Entrega media (~2.8 días)', color: color5(2.8) },
+		  { label: 'Entrega lenta (~3.1 días)', color: color5(3.1) }
+		];
+
+		legendItems.forEach((item, i) => {
+		  svg5.append('circle')
+			.attr('cx', legendX)
+			.attr('cy', legendY + i * 18)
+			.attr('r', 6)
+			.attr('fill', item.color);
+
+		  svg5.append('text')
+			.attr('x', legendX + 14)
+			.attr('y', legendY + i * 18 + 4)
+			.style('fill', '#a8c7e8')
+			.style('font-size', '11px')
+			.text(item.label);
+		});
+				});
+
+    })();
+  </script>
+
+</body>

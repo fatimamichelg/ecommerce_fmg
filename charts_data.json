@@ -1,0 +1,200 @@
+{
+  "chart1": {
+    "labels": [
+      "Electrónica",
+      "Videojuegos",
+      "Hogar y cocina",
+      "Juguetes y juegos",
+      "Belleza",
+      "Deportes",
+      "Alimentación y bebidas"
+    ],
+    "values": [
+      1463149,
+      282491,
+      250336,
+      128493,
+      74637,
+      71062,
+      31545
+    ]
+  },
+  "chart2": {
+    "labels": [
+      "Electrónica",
+      "Juguetes y juegos",
+      "Hogar y cocina",
+      "Deportes",
+      "Videojuegos",
+      "Belleza",
+      "Alimentación y bebidas"
+    ],
+    "values": [
+      376,
+      114,
+      58,
+      52,
+      36,
+      34,
+      30
+    ]
+  },
+  "chart3": {
+    "labels": [
+      "15-fd0260ns - 15.6\" FHD Laptop (Intel Core i3-N305, 8GB RAM, 512GB SSD, Intel UHD Graphics, No Operating System) Silver – Spanish QWERTY Keyboard",
+      "Galaxy A56 5G, Android Smartphone, 256GB Storage, 8GB RAM, Anthracite, 6X Upgrade, Large Screen, Long Lasting (Warranty)",
+      "WF-C510 Small Wireless Headphones, Lightweight, with Multipoint Connection, Ambient Sound Mode, IPX4 Water Resistance, Spotify Tap, Fast Charge, 22 Hours of Battery, iOS and Android - Black",
+      "EliteBook 840 G3 2.3GHz i5-6200U 14\" 1920 x 1080pixels Silver – Laptop, Windows 10PRO, Refurbished Spanish Keyboard",
+      "QLED Q7F 4K Smart TV 55\" with AI Vision, 100% Color Volume with Quantum Dot, HDR10+, Q4 AI Processor, One UI Tizen, Wi-Fi, Bluetooth 5.3 and Motion Xcelerator"
+    ],
+    "values": [
+      2.12,
+      2.5,
+      2.5,
+      2.62,
+      2.67
+    ]
+  },
+  "chart4": {
+    "labels": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "values": [
+      2.76,
+      3.02,
+      2.96,
+      2.72,
+      2.75,
+      2.69,
+      2.79,
+      2.66,
+      2.76,
+      2.86,
+      2.84,
+      2.75
+    ]
+  },
+  "chart5": {
+    "labels": [
+      "App",
+      "Web"
+    ],
+    "values": [
+      0.0123,
+      0.0103
+    ]
+  },
+  "chart6": {
+    "labels": [
+      "Cancelado",
+      "Devuelto parcial",
+      "En tránsito",
+      "Entregado",
+      "Incidencia logística"
+    ],
+    "values": [
+      3.95,
+      8.83,
+      3.43,
+      80.62,
+      3.17
+    ]
+  },
+  "chart7": {
+    "labels": [
+      "A Coruña",
+      "Albacete",
+      "Alicante",
+      "Almería",
+      "Asturias",
+      "Badajoz",
+      "Barcelona",
+      "Bizkaia",
+      "Cantabria",
+      "Castellón",
+      "Cáceres",
+      "Cádiz",
+      "Córdoba",
+      "Gipuzkoa",
+      "Girona",
+      "Granada",
+      "Huelva",
+      "Illes Balears",
+      "Jaén",
+      "La Rioja",
+      "Las Palmas",
+      "León",
+      "Lleida",
+      "Madrid",
+      "Murcia",
+      "Málaga",
+      "Navarra",
+      "Pontevedra",
+      "Salamanca",
+      "Santa Cruz de Tenerife",
+      "Sevilla",
+      "Tarragona",
+      "Toledo",
+      "Valencia",
+      "Valladolid",
+      "Zaragoza",
+      "Álava"
+    ],
+    "values": [
+      2.95,
+      2.9,
+      2.96,
+      2.77,
+      2.94,
+      3.03,
+      2.81,
+      2.84,
+      2.55,
+      2.57,
+      2.62,
+      2.87,
+      2.85,
+      2.62,
+      2.92,
+      2.78,
+      2.84,
+      2.73,
+      2.76,
+      2.93,
+      2.69,
+      2.82,
+      2.52,
+      2.81,
+      2.84,
+      2.84,
+      2.7,
+      2.78,
+      2.74,
+      2.79,
+      2.73,
+      2.71,
+      2.55,
+      2.85,
+      2.68,
+      2.98,
+      2.88
+    ]
+  },
+  "kpis": {
+    "total_pedidos": 6500,
+    "ventas_netas": 2301714,
+    "beneficio_neto": 758611,
+    "rating_promedio": 4.19
+  }
+}
